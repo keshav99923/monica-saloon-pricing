@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monica Beauty Salon Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+:root{
+  --ink:#2A1A22;
+  --wine:#6E2C43;
+  --wine-dark:#4E1F30;
+  --gold:#B8874A;
+  --blush:#F3E7E1;
+  --cream:#FFFBF7;
+  --line:#E4D2C7;
+  --sage:#6B7A5E;
+  --danger:#A23B3B;
+  --muted:#8A7680;
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius:10px;
+  --shadow:0 2px 10px rgba(78,31,48,0.08);
+}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--blush);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button, input, select{ font-family:inherit; font-size:inherit; }
+h1,h2,h3{ font-family:var(--font-display); margin:0; }
+button{ -webkit-tap-highlight-color:transparent; }
+:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* Topbar */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 24px;
+  background:var(--ink);
+  color:var(--cream);
+  position:sticky; top:0; z-index:20;
+  flex-wrap:wrap; gap:10px;
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-mark{ font-size:20px; color:var(--gold); }
+.brand-name{ font-family:var(--font-display); font-size:20px; letter-spacing:0.3px; }
+.tabs{ display:flex; gap:4px; flex-wrap:wrap; }
+.nav-btn{
+  background:transparent; border:none; color:var(--cream); opacity:0.72;
+  padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:600;
+  transition:all .15s ease;
+}
+.nav-btn:hover{ opacity:1; background:rgba(255,255,255,0.08); }
+.nav-btn.active{ opacity:1; background:var(--wine); color:var(--cream); }
+
+main{ padding:20px 24px 60px; max-width:1240px; margin:0 auto; }
+.view[hidden]{ display:none; }
+
+/* Breadcrumb */
+.breadcrumb{ display:flex; align-items:center; gap:6px; margin-bottom:14px; font-size:14px; color:var(--muted); flex-wrap:wrap; }
+.crumb{ background:none; border:none; color:var(--wine); cursor:pointer; font-weight:600; padding:2px 4px; font-size:inherit; }
+.crumb.current{ color:var(--ink); cursor:default; }
+.crumb-sep{ color:var(--muted); }
+
+/* Billing layout */
+.billing-grid{ display:grid; grid-template-columns:1fr 360px; gap:24px; align-items:start; }
+@media (max-width:900px){ .billing-grid{ grid-template-columns:1fr; } .ticket-col{ position:static; } }
+
+.tile-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.tile{
+  background:var(--cream); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 14px; display:flex; flex-direction:column; align-items:center; gap:8px;
+  cursor:pointer; box-shadow:var(--shadow); transition:transform .12s ease, box-shadow .12s ease;
+}
+.tile:hover{ transform:translateY(-2px); box-shadow:0 6px 16px rgba(78,31,48,0.14); }
+.tile-icon{ font-size:26px; }
+.tile-name{ font-weight:600; text-align:center; }
+.tile-meta{ font-size:12px; color:var(--muted); }
+
+.service-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+.service-tile{
+  background:var(--cream); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+  cursor:pointer; box-shadow:var(--shadow); text-align:left;
+  transition:transform .12s ease, border-color .12s ease;
+}
+.service-tile:hover{ transform:translateY(-2px); border-color:var(--gold); }
+.service-name{ font-weight:600; }
+.service-price{ font-variant-numeric:tabular-nums; color:var(--wine); font-weight:700; }
+
+.empty-state{ padding:30px; text-align:center; color:var(--muted); background:var(--cream); border-radius:var(--radius); border:1px dashed var(--line); }
+.link-btn{ background:none; border:none; color:var(--wine); text-decoration:underline; cursor:pointer; padding:0; font-weight:600; }
+.link-btn.danger{ color:var(--danger); }
+
+/* Ticket */
+.ticket-col{ position:sticky; top:84px; }
+.ticket{ background:var(--cream); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; position:relative; }
+.ticket-perf{ height:10px; margin:14px -20px; background-image:radial-gradient(circle, var(--blush) 3px, transparent 3.4px); background-size:14px 14px; background-position:center; }
+.ticket-head{ display:flex; flex-direction:column; gap:2px; margin-bottom:4px; }
+.ticket-eyebrow{ font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); font-weight:700; }
+.ticket h2{ font-size:20px; }
+
+.cart-items{ display:flex; flex-direction:column; gap:10px; margin:12px 0; }
+.cart-item{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.ci-name{ font-weight:600; font-size:14px; }
+.ci-price{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.ci-controls{ display:flex; align-items:center; gap:6px; }
+.qty-btn{ width:24px; height:24px; border-radius:50%; border:1px solid var(--line); background:var(--blush); cursor:pointer; font-weight:700; line-height:1; }
+.qty-val{ min-width:16px; text-align:center; font-variant-numeric:tabular-nums; font-weight:600; }
+.ci-remove{ background:none; border:none; color:var(--danger); font-size:18px; cursor:pointer; padding:0 2px; }
+.cart-empty{ color:var(--muted); font-size:13px; padding:10px 0; }
+
+.ticket-divider{ border-top:1px dashed var(--line); margin:12px 0; }
+.cart-subtotal-row, .cart-row, .cart-total-row{ display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; margin:4px 0; }
+.cart-total-row{ font-weight:700; font-size:17px; color:var(--wine-dark); }
+
+.field-group{ margin:10px 0; display:flex; flex-direction:column; gap:4px; }
+.field-group label{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; }
+input[type=text], input[type=tel], input[type=number], input[type=date], input[type=month], select{
+  padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--blush); color:var(--ink); width:100%;
+}
+
+.discount-tabs{ display:flex; gap:6px; margin-top:10px; }
+.dtab{ flex:1; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--blush); cursor:pointer; font-weight:600; font-size:13px; }
+.dtab.active{ background:var(--wine); color:var(--cream); border-color:var(--wine); }
+.discount-panel{ margin-top:8px; }
+.coupon-row{ display:flex; gap:6px; }
+.coupon-row input{ flex:1; text-transform:uppercase; }
+.coupon-row button{ padding:9px 14px; border-radius:8px; border:none; background:var(--gold); color:var(--ink); font-weight:700; cursor:pointer; white-space:nowrap; }
+.coupon-msg{ font-size:12px; margin-top:6px; min-height:14px; }
+.coupon-msg.success{ color:var(--sage); }
+.coupon-msg.error{ color:var(--danger); }
+
+.btn-primary{ background:var(--wine); color:var(--cream); border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; }
+.btn-primary:hover{ background:var(--wine-dark); }
+.btn-primary:disabled{ opacity:0.5; cursor:not-allowed; }
+.btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--ink); padding:10px; border-radius:8px; cursor:pointer; font-weight:600; }
+.btn-block{ width:100%; margin-top:8px; }
+
+/* Filters / tables */
+.filters-bar{ display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:18px; background:var(--cream); padding:16px; border-radius:var(--radius); box-shadow:var(--shadow); }
+.filters-bar .field-group{ margin:0; min-width:150px; }
+.filters-bar button{ height:38px; padding:0 16px; }
+
+.data-table{ width:100%; border-collapse:collapse; background:var(--cream); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+.data-table th, .data-table td{ padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; }
+.data-table th{ background:var(--blush); font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:0.4px; color:var(--muted); }
+.data-table tbody tr:hover{ background:var(--blush); }
+.detail-row td{ background:var(--blush); }
+.bill-detail{ padding:8px 0; display:flex; flex-direction:column; gap:4px; max-width:320px; }
+.bd-row{ display:flex; justify-content:space-between; font-size:13px; }
+.bd-total{ font-weight:700; border-top:1px dashed var(--line); padding-top:4px; margin-top:2px; }
+
+.stats-row{ display:flex; gap:16px; margin-bottom:20px; flex-wrap:wrap; }
+.stat-card{ background:var(--cream); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 24px; min-width:180px; }
+.stat-label{ font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); font-weight:700; }
+.stat-value{ font-family:var(--font-display); font-size:30px; color:var(--wine-dark); margin-top:4px; font-variant-numeric:tabular-nums; }
+.stat-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
+.summary-controls{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.summary-controls label{ font-weight:600; font-size:13px; }
+.summary-controls input{ width:auto; }
+
+/* Admin */
+.admin-tabs{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+.atab{ padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:var(--cream); cursor:pointer; font-weight:600; }
+.atab.active{ background:var(--wine); color:var(--cream); border-color:var(--wine); }
+.admin-card{ background:var(--cream); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; margin-bottom:20px; }
+.admin-card h3{ margin-bottom:12px; font-size:18px; }
+.add-row{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.add-row input{ flex:1; min-width:160px; }
+.add-service-form{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.add-service-form input, .add-service-form select{ flex:1; min-width:140px; }
+.cat-row{ padding:12px 0; border-bottom:1px solid var(--line); }
+.cat-row:last-child{ border-bottom:none; }
+.cat-row-head{ display:flex; justify-content:space-between; align-items:center; }
+.sub-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+.chip{ background:var(--blush); border-radius:999px; padding:4px 10px; font-size:12px; display:flex; align-items:center; gap:6px; }
+.chip button{ background:none; border:none; cursor:pointer; color:var(--danger); font-weight:700; font-size:13px; }
+.chip-add input{ padding:5px 10px; font-size:12px; border-radius:999px; width:130px; }
+.status-toggle{ border:none; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+.status-toggle.on{ background:rgba(107,122,94,0.18); color:var(--sage); }
+.status-toggle.off{ background:rgba(162,59,59,0.14); color:var(--danger); }
+.hint{ font-size:12px; color:var(--muted); margin-bottom:12px; }
+
+/* Toast */
+.toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--cream); padding:10px 18px; border-radius:8px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,0.25); z-index:100; }
+.toast.error{ background:var(--danger); }
+
+@media (max-width:600px){
+  main{ padding:16px; }
+  .stat-card{ min-width:140px; }
+}
+
+/* Print receipt */
+#receipt-print{ display:none; }
+@media print{
+  body *{ visibility:hidden; }
+  #receipt-print, #receipt-print *{ visibility:visible; }
+  #receipt-print{ display:block; position:absolute; top:0; left:0; width:80mm; padding:4mm; font-family:'Work Sans', sans-serif; color:#000; background:#fff; }
+  .receipt{ width:100%; }
+  .r-shopname{ font-family:'Fraunces',serif; font-size:16px; font-weight:700; text-align:center; }
+  .r-line{ text-align:center; font-size:11px; }
+  .r-divider{ border-top:1px dashed #000; margin:6px 0; }
+  .r-row{ display:flex; justify-content:space-between; font-size:12px; margin:2px 0; }
+  .r-item{ display:flex; justify-content:space-between; font-size:12px; margin:3px 0; gap:8px; }
+  .r-total{ font-weight:700; font-size:14px; }
+  .r-thanks{ text-align:center; font-size:11px; margin-top:8px; font-style:italic; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">✂</span>
+    <span class="brand-name" id="brand-name-display">"Monica Beauty saloon"</span>
+  </div>
+  <nav class="tabs">
+    <button class="nav-btn active" data-view="billing" onclick="switchView('billing')">New Bill</button>
+    <button class="nav-btn" data-view="history" onclick="switchView('history')">History</button>
+    <button class="nav-btn" data-view="summary" onclick="switchView('summary')">Summary</button>
+    <button class="nav-btn" data-view="admin" onclick="switchView('admin')">Admin</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- NEW BILL -->
+  <section id="view-billing" class="view">
+    <div class="billing-grid">
+      <div class="browse-col">
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div id="browse-panel" class="browse-panel"></div>
+      </div>
+      <aside class="ticket-col">
+        <div class="ticket">
+          <div class="ticket-head">
+            <span class="ticket-eyebrow">Current Ticket</span>
+            <h2>New Bill</h2>
+          </div>
+          <div class="ticket-perf"></div>
+          <div id="cart-items" class="cart-items"></div>
+          <div class="cart-empty" id="cart-empty">No services selected yet. Tap a service to add it.</div>
+          <div class="ticket-divider"></div>
+          <div class="cart-subtotal-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+
+          <div class="field-group">
+            <label for="input-customer-name">Customer Name</label>
+            <input id="input-customer-name" type="text" placeholder="e.g. Priya Sharma">
+          </div>
+          <div class="field-group">
+            <label for="input-customer-phone">Phone Number</label>
+            <input id="input-customer-phone" type="tel" placeholder="10-digit number">
+          </div>
+
+          <div class="discount-tabs">
+            <button class="dtab active" data-mode="manual" onclick="setDiscountMode('manual')">% Discount</button>
+            <button class="dtab" data-mode="coupon" onclick="setDiscountMode('coupon')">Coupon Code</button>
+          </div>
+          <div id="discount-manual" class="discount-panel">
+            <input id="input-discount-percent" type="number" min="0" max="100" placeholder="0" oninput="onManualDiscountChange()">
+          </div>
+          <div id="discount-coupon" class="discount-panel" hidden>
+            <div class="coupon-row">
+              <input id="input-coupon-code" type="text" placeholder="e.g. WELCOME10">
+              <button onclick="onApplyCoupon()">Apply</button>
+            </div>
+            <div id="coupon-msg" class="coupon-msg"></div>
+          </div>
+
+          <div class="ticket-divider"></div>
+          <div class="cart-row" id="discount-amount-row" hidden><span>Discount</span><span id="cart-discount">-₹0</span></div>
+          <div class="cart-total-row"><span>Total</span><span id="cart-total">₹0</span></div>
+
+          <button class="btn-primary btn-block" id="btn-save-print" onclick="saveAndPrint()">Save &amp; Print Bill</button>
+          <button class="btn-ghost btn-block" onclick="resetCartDraft()">Clear Ticket</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BILL HISTORY -->
+  <section id="view-history" class="view" hidden>
+    <div class="filters-bar">
+      <div class="field-group"><label for="filter-from">From</label><input type="date" id="filter-from"></div>
+      <div class="field-group"><label for="filter-to">To</label><input type="date" id="filter-to"></div>
+      <div class="field-group"><label for="filter-query">Search Name / Phone</label><input type="text" id="filter-query" placeholder="Search..."></div>
+      <button class="btn-primary" onclick="renderHistory()">Search</button>
+      <button class="btn-ghost" onclick="clearHistoryFilters()">Reset</button>
+    </div>
+    <div id="history-results"></div>
+  </section>
+
+  <!-- SALES SUMMARY -->
+  <section id="view-summary" class="view" hidden>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Today</div>
+        <div class="stat-value" id="stat-today-total">₹0</div>
+        <div class="stat-sub" id="stat-today-count">0 bills</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Selected Month</div>
+        <div class="stat-value" id="stat-month-total">₹0</div>
+        <div class="stat-sub" id="stat-month-count">0 bills</div>
+      </div>
+    </div>
+    <div class="summary-controls">
+      <label for="summary-month-picker">Month</label>
+      <input type="month" id="summary-month-picker" onchange="renderSummary()">
+    </div>
+    <div id="summary-table"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" class="view" hidden>
+    <div class="admin-tabs">
+      <button class="atab active" data-atab="services" onclick="switchAdminTab('services')">Services &amp; Categories</button>
+      <button class="atab" data-atab="coupons" onclick="switchAdminTab('coupons')">Coupons</button>
+      <button class="atab" data-atab="settings" onclick="switchAdminTab('settings')">Salon Settings</button>
+    </div>
+    <div id="admin-services" class="admin-panel"></div>
+    <div id="admin-coupons" class="admin-panel" hidden></div>
+    <div id="admin-settings" class="admin-panel" hidden></div>
+  </section>
+
+</main>
+
+<div id="receipt-print"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ---------------- State ---------------- */
+let state = { settings:{salonName:'My Salon',address:'',phone:''}, categories:[], services:[], coupons:[], bills:[], billCounter:0 };
+let cart = [];
+let customer = { name:'', phone:'' };
+let discount = { mode:'manual', manualPercent:0, couponCode:null, couponPercent:0 };
+let browse = { categoryId:null, subcategoryId:null };
+let historyFilters = { from:'', to:'', query:'' };
+
+/* ---------------- Utilities ---------------- */
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmt(n){ return Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:2}); }
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let toastTimer=null;
+function showToast(msg, isError){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(isError?' error':'');
+  t.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ t.hidden=true; }, 3000);
+}
+
+/* ---------------- Storage ---------------- */
+async function save(key){
+  try{
+    await window.storage.set(key, JSON.stringify(state[key]), true);
+    return true;
+  }catch(e){
+    console.error('Storage save failed for', key, e);
+    showToast('Could not save — check your connection.', true);
+    return false;
+  }
+}
+
+async function loadAll(){
+  let seeded=false;
+  try{ await window.storage.get('__seeded__', true); seeded=true; }catch(e){ seeded=false; }
+
+  if(!seeded){
+    seedData();
+    await save('settings'); await save('categories'); await save('services');
+    await save('coupons'); await save('bills'); await save('billCounter');
+    try{ await window.storage.set('__seeded__','true', true); }catch(e){}
+    return;
+  }
+
+  const defaults = { settings:{salonName:'My Salon',address:'',phone:''}, categories:[], services:[], coupons:[], bills:[], billCounter:0 };
+  const keys = ['settings','categories','services','coupons','bills','billCounter'];
+  for(const key of keys){
+    try{
+      const res = await window.storage.get(key, true);
+      state[key] = res ? JSON.parse(res.value) : defaults[key];
+    }catch(e){
+      state[key] = defaults[key];
+    }
+  }
+}
+
+function seedData(){
+  state.settings = { salonName:'Monica Beauty saloon', address:'', phone:'' };
+  const mkCat=(name,subs)=>({ id:uid('cat'), name, subcategories:(subs||[]).map(s=>({id:uid('sub'), name:s})) });
+  const hair = mkCat('Hair');
+  const facial = mkCat('Facial', ['Bridal','Daily']);
+  const nails = mkCat('Nails');
+  const spa = mkCat('Spa', ['Body','Foot']);
+  const makeup = mkCat('Makeup');
+  state.categories = [hair, facial, nails, spa, makeup];
+
+  const facialBridalId = facial.subcategories.find(s=>s.name==='Bridal').id;
+  const facialDailyId = facial.subcategories.find(s=>s.name==='Daily').id;
+  const spaBodyId = spa.subcategories.find(s=>s.name==='Body').id;
+  const spaFootId = spa.subcategories.find(s=>s.name==='Foot').id;
+
+  const mkSvc=(name,price,categoryId,subcategoryId)=>({ id:uid('svc'), name, price, categoryId, subcategoryId:subcategoryId||null });
+  state.services = [
+    mkSvc('Haircut',300,hair.id),
+    mkSvc('Hair Wash & Blow Dry',400,hair.id),
+    mkSvc('Hair Spa',900,hair.id),
+    mkSvc('Global Hair Color',2500,hair.id),
+    mkSvc('Bridal Gold Facial',2500,facial.id,facialBridalId),
+    mkSvc('Bridal Diamond Facial',3200,facial.id,facialBridalId),
+    mkSvc('Fruit Facial',700,facial.id,facialDailyId),
+    mkSvc('Clean-Up',500,facial.id,facialDailyId),
+    mkSvc('Manicure',400,nails.id),
+    mkSvc('Pedicure',500,nails.id),
+    mkSvc('Nail Art (per hand)',300,nails.id),
+    mkSvc('Full Body Massage',1800,spa.id,spaBodyId),
+    mkSvc('Aromatherapy',2200,spa.id,spaBodyId),
+    mkSvc('Foot Reflexology',700,spa.id,spaFootId),
+    mkSvc('Party Makeup',1800,makeup.id),
+    mkSvc('Bridal Makeup',6000,makeup.id),
+    mkSvc('HD Makeup',3500,makeup.id),
+  ];
+  state.coupons = [
+    { id:uid('cpn'), code:'WELCOME10', discountPercent:10, active:true, usedByPhones:[] },
+    { id:uid('cpn'), code:'FESTIVE20', discountPercent:20, active:true, usedByPhones:[] },
+  ];
+  state.billCounter = 0;
+  state.bills = [];
+}
+
+/* ---------------- Nav / View switching ---------------- */
+function switchView(view){
+  document.querySelectorAll('.view').forEach(v=>{ v.hidden = (v.id !== 'view-'+view); });
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+  if(view==='history') renderHistory();
+  if(view==='summary') renderSummary();
+  if(view==='admin') renderAdminAll();
+}
+function switchAdminTab(tab){
+  document.querySelectorAll('.atab').forEach(b=>b.classList.toggle('active', b.dataset.atab===tab));
+  document.getElementById('admin-services').hidden = tab!=='services';
+  document.getElementById('admin-coupons').hidden = tab!=='coupons';
+  document.getElementById('admin-settings').hidden = tab!=='settings';
+}
+function renderAdminAll(){ renderAdminServices(); renderAdminCoupons(); renderAdminSettings(); }
+
+/* ---------------- Browse / Category Drill-down ---------------- */
+function categoryIcon(name){
+  const n=name.toLowerCase();
+  if(n.includes('hair')) return '💇';
+  if(n.includes('facial')||n.includes('skin')) return '✨';
+  if(n.includes('nail')) return '💅';
+  if(n.includes('spa')||n.includes('massage')) return '🧖';
+  if(n.includes('makeup')) return '💄';
+  if(n.includes('bridal')) return '👰';
+  if(n.includes('daily')) return '🗓️';
+  if(n.includes('body')) return '🧴';
+  if(n.includes('foot')) return '🦶';
+  return '•';
+}
+
+function goToRoot(){ browse={categoryId:null, subcategoryId:null}; renderBrowse(); }
+function goToCategory(catId){ browse={categoryId:catId, subcategoryId:null}; renderBrowse(); }
+function selectCategory(catId){ browse.categoryId=catId; browse.subcategoryId=null; renderBrowse(); }
+function selectSubcategory(subId){ browse.subcategoryId=subId; renderBrowse(); }
+
+function renderBreadcrumb(){
+  const el = document.getElementById('breadcrumb');
+  let parts = ['<button class="crumb" onclick="goToRoot()">All Services</button>'];
+  const cat = browse.categoryId ? state.categories.find(c=>c.id===browse.categoryId) : null;
+  if(cat){
+    parts.push('<span class="crumb-sep">/</span>');
+    if(browse.subcategoryId){
+      parts.push(`<button class="crumb" onclick="goToCategory('${cat.id}')">${escapeHtml(cat.name)}</button>`);
+      const sub = cat.subcategories.find(s=>s.id===browse.subcategoryId);
+      if(sub){
+        parts.push('<span class="crumb-sep">/</span>');
+        parts.push(`<span class="crumb current">${escapeHtml(sub.name)}</span>`);
+      }
+    } else {
+      parts.push(`<span class="crumb current">${escapeHtml(cat.name)}</span>`);
+    }
+  }
+  el.innerHTML = parts.join('');
+}
+
+function renderBrowse(){
+  renderBreadcrumb();
+  const panel = document.getElementById('browse-panel');
+
+  if(!browse.categoryId){
+    if(state.categories.length===0){
+      panel.innerHTML = `<div class="empty-state">No categories yet. Add some in <button class="link-btn" onclick="switchView('admin')">Admin</button>.</div>`;
+      return;
+    }
+    panel.innerHTML = `<div class="tile-grid">${state.categories.map(c=>`
+      <button class="tile" onclick="selectCategory('${c.id}')">
+        <span class="tile-icon">${categoryIcon(c.name)}</span>
+        <span class="tile-name">${escapeHtml(c.name)}</span>
+        ${c.subcategories.length ? `<span class="tile-meta">${c.subcategories.length} sections</span>` : ''}
+      </button>`).join('')}</div>`;
+    return;
+  }
+
+  const cat = state.categories.find(c=>c.id===browse.categoryId);
+  if(!cat){ goToRoot(); return; }
+
+  if(cat.subcategories.length>0 && !browse.subcategoryId){
+    panel.innerHTML = `<div class="tile-grid">${cat.subcategories.map(s=>`
+      <button class="tile" onclick="selectSubcategory('${s.id}')">
+        <span class="tile-icon">${categoryIcon(s.name)}</span>
+        <span class="tile-name">${escapeHtml(s.name)}</span>
+      </button>`).join('')}</div>`;
+    return;
+  }
+
+  const subId = browse.subcategoryId;
+  const services = state.services.filter(s => s.categoryId===cat.id && (subId ? s.subcategoryId===subId : !s.subcategoryId));
+  if(services.length===0){
+    panel.innerHTML = `<div class="empty-state">No services here yet. Add some in <button class="link-btn" onclick="switchView('admin')">Admin</button>.</div>`;
+    return;
+  }
+  panel.innerHTML = `<div class="service-grid">${services.map(s=>`
+    <button class="service-tile" onclick="addToCart('${s.id}')">
+      <span class="service-name">${escapeHtml(s.name)}</span>
+      <span class="service-price">₹${fmt(s.price)}</span>
+    </button>`).join('')}</div>`;
+}
+
+/* ---------------- Cart ---------------- */
+function addToCart(serviceId){
+  const svc = state.services.find(s=>s.id===serviceId);
+  if(!svc) return;
+  const existing = cart.find(i=>i.serviceId===serviceId);
+  if(existing) existing.qty += 1;
+  else cart.push({ serviceId, name:svc.name, price:svc.price, qty:1 });
+  renderCartItems();
+  renderCartSummary();
+  showToast(svc.name+' added');
+}
+function changeQty(serviceId, delta){
+  const item = cart.find(i=>i.serviceId===serviceId);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0) cart = cart.filter(i=>i.serviceId!==serviceId);
+  renderCartItems();
+  renderCartSummary();
+}
+function removeFromCart(serviceId){
+  cart = cart.filter(i=>i.serviceId!==serviceId);
+  renderCartItems();
+  renderCartSummary();
+}
+function renderCartItems(){
+  const container = document.getElementById('cart-items');
+  const emptyMsg = document.getElementById('cart-empty');
+  if(cart.length===0){ container.innerHTML=''; emptyMsg.hidden=false; return; }
+  emptyMsg.hidden=true;
+  container.innerHTML = cart.map(item=>`
+    <div class="cart-item">
+      <div class="ci-info">
+        <div class="ci-name">${escapeHtml(item.name)}</div>
+        <div class="ci-price">₹${fmt(item.price)} × ${item.qty}</div>
+      </div>
+      <div class="ci-controls">
+        <button class="qty-btn" onclick="changeQty('${item.serviceId}', -1)" aria-label="Decrease quantity">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.serviceId}', 1)" aria-label="Increase quantity">+</button>
+        <button class="ci-remove" onclick="removeFromCart('${item.serviceId}')" aria-label="Remove">×</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------------- Discount ---------------- */
+function setDiscountMode(mode){
+  discount.mode = mode;
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('discount-manual').hidden = mode!=='manual';
+  document.getElementById('discount-coupon').hidden = mode!=='coupon';
+  recalcAndRender();
+}
+function onManualDiscountChange(){
+  const v = parseFloat(document.getElementById('input-discount-percent').value) || 0;
+  discount.manualPercent = Math.max(0, Math.min(100, v));
+  recalcAndRender();
+}
+function applyCoupon(code){
+  const c = state.coupons.find(x=>x.code.toUpperCase()===code.trim().toUpperCase());
+  if(!c) return { ok:false, msg:'Coupon not found' };
+  if(!c.active) return { ok:false, msg:'Coupon is inactive' };
+  const phone = document.getElementById('input-customer-phone').value.trim();
+  if(!phone) return { ok:false, msg:'Enter customer phone before applying a coupon' };
+  if(c.usedByPhones.includes(phone)) return { ok:false, msg:'This coupon was already used by this customer' };
+  return { ok:true, percent:c.discountPercent, coupon:c };
+}
+function onApplyCoupon(){
+  const code = document.getElementById('input-coupon-code').value.trim();
+  const msgEl = document.getElementById('coupon-msg');
+  if(!code){ msgEl.textContent='Enter a coupon code.'; msgEl.className='coupon-msg error'; return; }
+  const result = applyCoupon(code);
+  if(!result.ok){
+    msgEl.textContent = result.msg;
+    msgEl.className = 'coupon-msg error';
+    discount.couponCode=null; discount.couponPercent=0;
+    recalcAndRender();
+    return;
+  }
+  discount.couponCode = result.coupon.code;
+  discount.couponPercent = result.percent;
+  msgEl.textContent = `Coupon applied: ${result.percent}% off`;
+  msgEl.className = 'coupon-msg success';
+  recalcAndRender();
+}
+function effectivePercent(){ return discount.mode==='manual' ? discount.manualPercent : discount.couponPercent; }
+function computeTotals(){
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const percent = effectivePercent();
+  const discountAmount = Number((subtotal*percent/100).toFixed(2));
+  const total = Number((subtotal-discountAmount).toFixed(2));
+  return { subtotal, percent, discountAmount, total };
+}
+function recalcAndRender(){ renderCartSummary(); }
+function renderCartSummary(){
+  const { subtotal, percent, discountAmount, total } = computeTotals();
+  document.getElementById('cart-subtotal').textContent = '₹'+fmt(subtotal);
+  const discRow = document.getElementById('discount-amount-row');
+  if(percent>0){ discRow.hidden=false; document.getElementById('cart-discount').textContent = '-₹'+fmt(discountAmount); }
+  else discRow.hidden = true;
+  document.getElementById('cart-total').textContent = '₹'+fmt(total);
+  document.getElementById('btn-save-print').disabled = cart.length===0;
+}
+
+/* ---------------- Save & Print ---------------- */
+function buildReceiptHTML(bill){
+  return `
+    <div class="receipt">
+      <div class="r-shopname">${escapeHtml(state.settings.salonName)}</div>
+      ${state.settings.address ? `<div class="r-line">${escapeHtml(state.settings.address)}</div>` : ''}
+      ${state.settings.phone ? `<div class="r-line">Ph: ${escapeHtml(state.settings.phone)}</div>` : ''}
+      <div class="r-divider"></div>
+      <div class="r-row"><span>Bill #${bill.billNo}</span><span>${bill.dateDisplay}</span></div>
+      <div class="r-row"><span>${bill.timeDisplay}</span></div>
+      <div class="r-row"><span>Customer:</span><span>${escapeHtml(bill.customerName)}</span></div>
+      <div class="r-row"><span>Phone:</span><span>${escapeHtml(bill.customerPhone)}</span></div>
+      <div class="r-divider"></div>
+      ${bill.items.map(it=>`
+        <div class="r-item">
+          <span>${escapeHtml(it.name)}${it.qty>1?` ×${it.qty}`:''}</span>
+          <span>₹${fmt(it.price*it.qty)}</span>
+        </div>`).join('')}
+      <div class="r-divider"></div>
+      <div class="r-row"><span>Subtotal</span><span>₹${fmt(bill.subtotal)}</span></div>
+      ${bill.discountPercent>0 ? `<div class="r-row"><span>Discount (${bill.discountPercent}%${bill.couponCode?' - '+escapeHtml(bill.couponCode):''})</span><span>-₹${fmt(bill.discountAmount)}</span></div>` : ''}
+      <div class="r-divider"></div>
+      <div class="r-row r-total"><span>TOTAL</span><span>₹${fmt(bill.total)}</span></div>
+      <div class="r-divider"></div>
+      <div class="r-thanks">Thank you for visiting!</div>
+    </div>`;
+}
+function printBill(bill){
+  document.getElementById('receipt-print').innerHTML = buildReceiptHTML(bill);
+  setTimeout(()=>window.print(), 50);
+}
+async function saveAndPrint(){
+  if(cart.length===0){ showToast('Add at least one service first.', true); return; }
+  const name = document.getElementById('input-customer-name').value.trim();
+  const phone = document.getElementById('input-customer-phone').value.trim();
+  if(!name){ showToast('Enter customer name.', true); return; }
+  if(!phone){ showToast('Enter customer phone number.', true); return; }
+
+  let percent = 0, couponCode = null, couponObj = null;
+  if(discount.mode==='coupon' && discount.couponCode){
+    const check = applyCoupon(discount.couponCode);
+    if(!check.ok){ showToast('Coupon no longer valid: '+check.msg, true); return; }
+    percent = check.percent; couponCode = check.coupon.code; couponObj = check.coupon;
+  } else if(discount.mode==='manual'){
+    percent = discount.manualPercent;
+  }
+
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const discountAmount = Number((subtotal*percent/100).toFixed(2));
+  const total = Number((subtotal-discountAmount).toFixed(2));
+
+  const now = new Date();
+  const billNo = (state.billCounter||0) + 1;
+  const bill = {
+    id: uid('bill'), billNo,
+    dateISO: now.toISOString(),
+    dateDisplay: now.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}),
+    timeDisplay: now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}),
+    customerName:name, customerPhone:phone,
+    items: cart.map(i=>({ serviceId:i.serviceId, name:i.name, price:i.price, qty:i.qty })),
+    subtotal, discountPercent:percent, discountAmount, couponCode, total
+  };
+
+  state.billCounter = billNo;
+  state.bills.push(bill);
+  await save('bills');
+  await save('billCounter');
+  if(couponObj){
+    couponObj.usedByPhones.push(phone);
+    await save('coupons');
+  }
+
+  printBill(bill);
+  showToast('Bill #'+billNo+' saved.');
+  resetCartDraft();
+}
+function resetCartDraft(){
+  cart = [];
+  customer = { name:'', phone:'' };
+  discount = { mode:'manual', manualPercent:0, couponCode:null, couponPercent:0 };
+  document.getElementById('input-customer-name').value = '';
+  document.getElementById('input-customer-phone').value = '';
+  document.getElementById('input-discount-percent').value = '';
+  document.getElementById('input-coupon-code').value = '';
+  const msgEl = document.getElementById('coupon-msg');
+  msgEl.textContent=''; msgEl.className='coupon-msg';
+  setDiscountMode('manual');
+  goToRoot();
+  renderCartItems();
+}
+
+/* ---------------- Bill History ---------------- */
+function filterBills(){
+  const from = historyFilters.from ? new Date(historyFilters.from+'T00:00:00') : null;
+  const to = historyFilters.to ? new Date(historyFilters.to+'T23:59:59') : null;
+  const q = historyFilters.query.trim().toLowerCase();
+  return state.bills.filter(b=>{
+    const bd = new Date(b.dateISO);
+    if(from && bd < from) return false;
+    if(to && bd > to) return false;
+    if(q && !(b.customerName.toLowerCase().includes(q) || b.customerPhone.includes(q))) return false;
+    return true;
+  }).sort((a,b)=> new Date(b.dateISO) - new Date(a.dateISO));
+}
+function renderHistory(){
+  historyFilters.from = document.getElementById('filter-from').value;
+  historyFilters.to = document.getElementById('filter-to').value;
+  historyFilters.query = document.getElementById('filter-query').value;
+  const results = filterBills();
+  const container = document.getElementById('history-results');
+  if(results.length===0){ container.innerHTML = '<div class="empty-state">No bills found for these filters.</div>'; return; }
+  container.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>Bill #</th><th>Date</th><th>Time</th><th>Customer</th><th>Phone</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+        ${results.map(b=>`
+        <tr>
+          <td>#${b.billNo}</td>
+          <td>${b.dateDisplay}</td>
+          <td>${b.timeDisplay}</td>
+          <td>${escapeHtml(b.customerName)}</td>
+          <td>${escapeHtml(b.customerPhone)}</td>
+          <td>₹${fmt(b.total)}</td>
+          <td>
+            <button class="link-btn" onclick="toggleBillDetail('${b.id}')">Details</button>
+            &nbsp;·&nbsp;
+            <button class="link-btn" onclick="reprintBill('${b.id}')">Print</button>
+          </td>
+        </tr>
+        <tr class="detail-row" id="detail-${b.id}" hidden><td colspan="7">${billDetailHTML(b)}</td></tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+}
+function billDetailHTML(b){
+  return `<div class="bill-detail">
+    ${b.items.map(i=>`<div class="bd-row"><span>${escapeHtml(i.name)}${i.qty>1?` ×${i.qty}`:''}</span><span>₹${fmt(i.price*i.qty)}</span></div>`).join('')}
+    <div class="bd-row"><span>Subtotal</span><span>₹${fmt(b.subtotal)}</span></div>
+    ${b.discountPercent>0 ? `<div class="bd-row"><span>Discount (${b.discountPercent}%${b.couponCode?' – '+escapeHtml(b.couponCode):''})</span><span>-₹${fmt(b.discountAmount)}</span></div>` : ''}
+    <div class="bd-row bd-total"><span>Total</span><span>₹${fmt(b.total)}</span></div>
+  </div>`;
+}
+function toggleBillDetail(id){ const row=document.getElementById('detail-'+id); row.hidden=!row.hidden; }
+function reprintBill(id){ const b=state.bills.find(x=>x.id===id); if(b) printBill(b); }
+function clearHistoryFilters(){
+  document.getElementById('filter-from').value='';
+  document.getElementById('filter-to').value='';
+  document.getElementById('filter-query').value='';
+  renderHistory();
+}
+
+/* ---------------- Sales Summary ---------------- */
+function renderSummary(){
+  const monthInput = document.getElementById('summary-month-picker');
+  if(!monthInput.value) monthInput.value = new Date().toISOString().slice(0,7);
+  const todayStr = new Date().toISOString().slice(0,10);
+  const monthStr = monthInput.value;
+
+  const todayBills = state.bills.filter(b=>b.dateISO.slice(0,10)===todayStr);
+  const monthBills = state.bills.filter(b=>b.dateISO.slice(0,7)===monthStr);
+
+  document.getElementById('stat-today-total').textContent = '₹'+fmt(todayBills.reduce((s,b)=>s+b.total,0));
+  document.getElementById('stat-today-count').textContent = todayBills.length+' bill'+(todayBills.length!==1?'s':'');
+  document.getElementById('stat-month-total').textContent = '₹'+fmt(monthBills.reduce((s,b)=>s+b.total,0));
+  document.getElementById('stat-month-count').textContent = monthBills.length+' bill'+(monthBills.length!==1?'s':'');
+
+  const map = {};
+  monthBills.forEach(b=>{
+    const day = b.dateISO.slice(0,10);
+    if(!map[day]) map[day] = {total:0, count:0};
+    map[day].total += b.total; map[day].count += 1;
+  });
+  const days = Object.keys(map).sort((a,b)=>b.localeCompare(a));
+  const tableEl = document.getElementById('summary-table');
+  if(days.length===0){ tableEl.innerHTML = '<div class="empty-state">No bills recorded for this month yet.</div>'; return; }
+  tableEl.innerHTML = `<table class="data-table">
+    <thead><tr><th>Date</th><th>Bills</th><th>Revenue</th></tr></thead>
+    <tbody>${days.map(d=>`<tr><td>${new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td><td>${map[d].count}</td><td>₹${fmt(map[d].total)}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+/* ---------------- Admin: Services & Categories ---------------- */
+function renderAdminServices(){
+  const el = document.getElementById('admin-services');
+  el.innerHTML = `
+    <div class="admin-card">
+      <h3>Categories &amp; Subcategories</h3>
+      <div class="add-row">
+        <input id="new-cat-name" type="text" placeholder="New category name">
+        <button class="btn-primary" onclick="onAddCategory()">Add Category</button>
+      </div>
+      <div class="cat-list">
+        ${state.categories.map(c=>categoryAdminRowHTML(c)).join('') || '<div class="empty-state">No categories yet.</div>'}
+      </div>
+    </div>
+    <div class="admin-card">
+      <h3>Services</h3>
+      <div class="add-service-form">
+        <input id="new-svc-name" type="text" placeholder="Service name">
+        <input id="new-svc-price" type="number" min="0" step="1" placeholder="Price (₹)">
+        <select id="new-svc-cat" onchange="onNewServiceCategoryChange()">
+          <option value="">Select category</option>
+          ${state.categories.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
+        </select>
+        <select id="new-svc-sub" disabled><option value="">No subcategory</option></select>
+        <button class="btn-primary" onclick="onAddService()">Add Service</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Category</th><th>Subcategory</th><th>Price</th><th></th></tr></thead>
+        <tbody>${state.services.map(s=>serviceAdminRowHTML(s)).join('') || '<tr><td colspan="5" class="empty-state">No services yet.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+function categoryAdminRowHTML(c){
+  return `<div class="cat-row">
+    <div class="cat-row-head">
+      <strong>${escapeHtml(c.name)}</strong>
+      <button class="link-btn danger" onclick="onDeleteCategory('${c.id}')">Delete</button>
+    </div>
+    <div class="sub-chips">
+      ${c.subcategories.map(s=>`<span class="chip">${escapeHtml(s.name)} <button onclick="onDeleteSubcategory('${c.id}','${s.id}')" aria-label="Remove">×</button></span>`).join('')}
+      <span class="chip-add">
+        <input type="text" placeholder="+ subcategory" id="sub-input-${c.id}" onkeydown="if(event.key==='Enter') onAddSubcategory('${c.id}')">
+      </span>
+    </div>
+  </div>`;
+}
+function serviceAdminRowHTML(s){
+  const cat = state.categories.find(c=>c.id===s.categoryId);
+  const sub = cat ? cat.subcategories.find(x=>x.id===s.subcategoryId) : null;
+  return `<tr>
+    <td>${escapeHtml(s.name)}</td>
+    <td>${cat ? escapeHtml(cat.name) : '—'}</td>
+    <td>${sub ? escapeHtml(sub.name) : '—'}</td>
+    <td>₹${fmt(s.price)}</td>
+    <td><button class="link-btn danger" onclick="onDeleteService('${s.id}')">Delete</button></td>
+  </tr>`;
+}
+function onNewServiceCategoryChange(){
+  const catId = document.getElementById('new-svc-cat').value;
+  const subSel = document.getElementById('new-svc-sub');
+  const cat = state.categories.find(c=>c.id===catId);
+  if(!cat || cat.subcategories.length===0){ subSel.innerHTML = '<option value="">No subcategory</option>'; subSel.disabled = true; return; }
+  subSel.disabled = false;
+  subSel.innerHTML = '<option value="">No subcategory</option>' + cat.subcategories.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+}
+async function onAddCategory(){
+  const input = document.getElementById('new-cat-name');
+  const name = input.value.trim();
+  if(!name){ showToast('Enter a category name.', true); return; }
+  state.categories.push({ id:uid('cat'), name, subcategories:[] });
+  await save('categories');
+  input.value='';
+  renderAdminServices(); renderBrowse();
+  showToast('Category added.');
+}
+async function onDeleteCategory(catId){
+  if(!confirm('Delete this category and all its services?')) return;
+  state.categories = state.categories.filter(c=>c.id!==catId);
+  state.services = state.services.filter(s=>s.categoryId!==catId);
+  await save('categories'); await save('services');
+  renderAdminServices(); renderBrowse();
+}
+async function onAddSubcategory(catId){
+  const input = document.getElementById('sub-input-'+catId);
+  const name = input.value.trim();
+  if(!name) return;
+  const cat = state.categories.find(c=>c.id===catId);
+  cat.subcategories.push({ id:uid('sub'), name });
+  await save('categories');
+  renderAdminServices(); renderBrowse();
+}
+async function onDeleteSubcategory(catId, subId){
+  if(!confirm('Delete this subcategory and its services?')) return;
+  const cat = state.categories.find(c=>c.id===catId);
+  cat.subcategories = cat.subcategories.filter(s=>s.id!==subId);
+  state.services = state.services.filter(s=>!(s.categoryId===catId && s.subcategoryId===subId));
+  await save('categories'); await save('services');
+  renderAdminServices(); renderBrowse();
+}
+async function onAddService(){
+  const name = document.getElementById('new-svc-name').value.trim();
+  const price = parseFloat(document.getElementById('new-svc-price').value);
+  const catId = document.getElementById('new-svc-cat').value;
+  const subId = document.getElementById('new-svc-sub').value || null;
+  if(!name){ showToast('Enter a service name.', true); return; }
+  if(isNaN(price) || price<0){ showToast('Enter a valid price.', true); return; }
+  if(!catId){ showToast('Choose a category.', true); return; }
+  state.services.push({ id:uid('svc'), name, price, categoryId:catId, subcategoryId:subId });
+  await save('services');
+  document.getElementById('new-svc-name').value='';
+  document.getElementById('new-svc-price').value='';
+  renderAdminServices(); renderBrowse();
+  showToast('Service added.');
+}
+async function onDeleteService(svcId){
+  if(!confirm('Delete this service?')) return;
+  state.services = state.services.filter(s=>s.id!==svcId);
+  await save('services');
+  renderAdminServices(); renderBrowse();
+}
+
+/* ---------------- Admin: Coupons ---------------- */
+function renderAdminCoupons(){
+  const el = document.getElementById('admin-coupons');
+  el.innerHTML = `
+    <div class="admin-card">
+      <h3>Coupons</h3>
+      <p class="hint">Each coupon can be used once per customer phone number. Codes stay active until you disable them.</p>
+      <div class="add-row">
+        <input id="new-coupon-code" type="text" placeholder="CODE (e.g. WELCOME10)" style="text-transform:uppercase">
+        <input id="new-coupon-percent" type="number" min="1" max="100" placeholder="Discount %">
+        <button class="btn-primary" onclick="onAddCoupon()">Add Coupon</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Discount</th><th>Status</th><th>Used By</th><th></th></tr></thead>
+        <tbody>${state.coupons.map(c=>couponAdminRowHTML(c)).join('') || '<tr><td colspan="5" class="empty-state">No coupons yet.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+function couponAdminRowHTML(c){
+  return `<tr>
+    <td><strong>${escapeHtml(c.code)}</strong></td>
+    <td>${c.discountPercent}%</td>
+    <td><button class="status-toggle ${c.active?'on':'off'}" onclick="onToggleCoupon('${c.id}')">${c.active?'Active':'Inactive'}</button></td>
+    <td>${c.usedByPhones.length} customer${c.usedByPhones.length!==1?'s':''}</td>
+    <td>
+      <button class="link-btn" onclick="onResetCouponUsage('${c.id}')">Reset Usage</button>
+      &nbsp;·&nbsp;
+      <button class="link-btn danger" onclick="onDeleteCoupon('${c.id}')">Delete</button>
+    </td>
+  </tr>`;
+}
+async function onAddCoupon(){
+  const codeInput = document.getElementById('new-coupon-code');
+  const percentInput = document.getElementById('new-coupon-percent');
+  const code = codeInput.value.trim().toUpperCase();
+  const percent = parseFloat(percentInput.value);
+  if(!code){ showToast('Enter a coupon code.', true); return; }
+  if(state.coupons.some(c=>c.code===code)){ showToast('This coupon code already exists.', true); return; }
+  if(isNaN(percent) || percent<=0 || percent>100){ showToast('Enter a valid discount % (1-100).', true); return; }
+  state.coupons.push({ id:uid('cpn'), code, discountPercent:percent, active:true, usedByPhones:[] });
+  await save('coupons');
+  codeInput.value=''; percentInput.value='';
+  renderAdminCoupons();
+  showToast('Coupon added.');
+}
+async function onToggleCoupon(id){
+  const c = state.coupons.find(x=>x.id===id);
+  c.active = !c.active;
+  await save('coupons');
+  renderAdminCoupons();
+}
+async function onResetCouponUsage(id){
+  if(!confirm('Reset usage history for this coupon? Every customer will be able to use it again.')) return;
+  const c = state.coupons.find(x=>x.id===id);
+  c.usedByPhones = [];
+  await save('coupons');
+  renderAdminCoupons();
+}
+async function onDeleteCoupon(id){
+  if(!confirm('Delete this coupon?')) return;
+  state.coupons = state.coupons.filter(c=>c.id!==id);
+  await save('coupons');
+  renderAdminCoupons();
+}
+
+/* ---------------- Admin: Settings ---------------- */
+function renderAdminSettings(){
+  const el = document.getElementById('admin-settings');
+  el.innerHTML = `
+    <div class="admin-card">
+      <h3>Salon Details</h3>
+      <p class="hint">These appear on the printed receipt header.</p>
+      <div class="field-group"><label for="settings-name">Salon Name</label><input id="settings-name" type="text" value="${escapeHtml(state.settings.salonName)}"></div>
+      <div class="field-group"><label for="settings-address">Address</label><input id="settings-address" type="text" value="${escapeHtml(state.settings.address)}"></div>
+      <div class="field-group"><label for="settings-phone">Phone</label><input id="settings-phone" type="text" value="${escapeHtml(state.settings.phone)}"></div>
+      <button class="btn-primary" onclick="onSaveSettings()">Save Settings</button>
+    </div>`;
+}
+async function onSaveSettings(){
+  state.settings.salonName = document.getElementById('settings-name').value.trim() || 'My Salon';
+  state.settings.address = document.getElementById('settings-address').value.trim();
+  state.settings.phone = document.getElementById('settings-phone').value.trim();
+  await save('settings');
+  document.getElementById('brand-name-display').textContent = state.settings.salonName;
+  document.title = state.settings.salonName + ' — Billing';
+  showToast('Settings saved.');
+}
+
+/* ---------------- Init ---------------- */
+function bindStaticListeners(){
+  document.getElementById('input-customer-name').addEventListener('input', e=>{ customer.name = e.target.value; });
+  document.getElementById('input-customer-phone').addEventListener('input', e=>{ customer.phone = e.target.value; });
+}
+async function init(){
+  await loadAll();
+  document.getElementById('brand-name-display').textContent = state.settings.salonName || 'My Salon';
+  document.title = (state.settings.salonName || 'My Salon') + ' — Billing';
+  document.getElementById('summary-month-picker').value = new Date().toISOString().slice(0,7);
+  bindStaticListeners();
+  renderBrowse();
+  renderCartItems();
+  renderCartSummary();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
